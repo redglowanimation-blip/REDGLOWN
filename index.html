@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Beng Bong Ship</title>
+<meta name="claude:search" content="Beng Bong Ship is a ship sorting puzzle game with endless levels. Tap the front passenger of each queue to board the ship of the same color, or park them in the waiting area. Earn coins, buy boosters in a shop, and watch a rewarded ad when stuck. Similar to Bus Jam.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#dff3ff;--card:#fff;--ink:#12304a;--mut:#5f7f99;--acc:#ff7a1a;--slot:#cfe6f5;--sea:#7cc4ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1c28;--card:#192e40;--ink:#e6f4ff;--mut:#8fb2cc;--slot:#27445c;--sea:#1d5f8a}}
+html,body{height:100%;margin:0}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;padding:10px;position:relative}
+.scr{display:none;flex:1;flex-direction:column;min-height:0}.scr.on{display:flex}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}button.g{background:#2fa84f}button.s{background:var(--slot);color:var(--ink)}button:disabled{opacity:.4}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.pill{background:var(--card);border-radius:20px;padding:6px 12px;font-size:15px}
+h1{font-size:42px;line-height:1;margin:0;text-align:center;color:var(--acc);text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.menu{justify-content:center;align-items:center;gap:14px}.menu button{width:230px;font-size:18px}
+.sea{background:var(--sea);border-radius:16px;margin:8px 0 6px;padding:8px;display:flex;gap:10px;align-items:center;justify-content:center;min-height:92px}
+.ship{background:var(--card);border-radius:12px 12px 26px 26px;padding:6px 10px 10px;min-width:104px;text-align:center;border-bottom:8px solid;font-size:12px}
+.ship .em{font-size:26px;line-height:1}.dots{display:flex;gap:5px;justify-content:center;margin-top:3px}
+.dot{width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.15)}
+.nxt{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:10px;color:#fff}.nxt i{width:16px;height:16px;border-radius:50%;display:block;border:2px solid #fff}
+.tray{display:flex;gap:6px;justify-content:center;background:var(--card);padding:6px;border-radius:14px}
+.tray .dot{width:34px;height:34px;border-radius:10px}
+#cols{flex:1;min-height:0;display:flex;gap:6px;justify-content:center;align-items:flex-start;padding-top:8px}
+.col{display:flex;flex-direction:column;gap:3px;background:var(--slot);padding:4px;border-radius:12px;min-height:30px}
+.p{width:var(--ps);height:var(--ps);border-radius:50%;color:#fff;font-size:calc(var(--ps)*.38);display:flex;align-items:center;justify-content:center;border:2px solid rgba(0,0,0,.25);opacity:.45;font-weight:800}
+.p.f{opacity:1;cursor:pointer;box-shadow:0 0 0 3px #fff8}
+.bar{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.bar button{font-size:14px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow:auto;padding:6px}
+.grid button{padding:14px 0;font-size:16px}.grid button.lock{background:var(--slot);color:var(--mut);box-shadow:none}
+.mod{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}.mod.on{display:flex}
+.mc{background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.mc h2{margin:0}.mc p{margin:0;color:var(--mut)}.item{display:flex;justify-content:space-between;align-items:center;background:var(--slot);border-radius:12px;padding:10px;text-align:left}
+.item small{color:var(--mut);display:block}
+.lane{position:relative;height:46px;background:var(--sea);border-radius:12px;margin:5px 0;overflow:hidden}.lane b{position:absolute;left:8px;top:2px;font-size:11px;color:#fff}.lane .sh{position:absolute;bottom:2px;font-size:28px;left:0}.lane:after{content:"";position:absolute;right:6px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 6px,#000 6px 12px)}.row2{display:flex;gap:8px}.row2 button{flex:1}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);background:#2fa84f;color:#fff;font-weight:800;padding:10px 18px;border-radius:20px;z-index:20;display:none}.bal{font-size:30px;font-weight:800;color:var(--acc)}.bar2{height:12px;border-radius:6px;background:var(--slot);overflow:hidden}.bar2 i{display:block;height:100%;background:#2fa84f}
+.cust{background:var(--card);border-radius:14px;padding:8px;text-align:center;flex:1;min-width:0;font-size:22px}#bq{display:flex;gap:6px;min-height:118px;align-items:stretch;margin:8px 0}#bmenu{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.inp{width:230px;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--slot);text-align:center;background:var(--card);color:var(--ink)}.menu{overflow:auto;justify-content:flex-start!important;padding:8px 0}.menu>*{flex-shrink:0}
+</style></head><body>
+<div id="toast"></div>
+<div id="app">
+ <div class="scr menu on" id="s-login"><div style="font-size:54px">🚢</div><h1>Beng Bong<br>Ship</h1>
+  <p style="margin:0;text-align:center;color:var(--mut);max-width:260px">Create your player: choose a name and a secret code. Remember them to get your levels and coins back!</p>
+  <input id="lname" class="inp" maxlength="14" placeholder="Your name" autocomplete="off"><input id="lcode" class="inp" type="password" maxlength="12" placeholder="Secret code (4+ characters)">
+  <div id="lerr" style="color:#ef4444;min-height:18px;font-weight:700;text-align:center"></div>
+  <button class="g" onclick="doLogin()">▶ Play</button>
+  <details style="width:230px"><summary style="cursor:pointer;text-align:center">Restore from backup code</summary><textarea id="lbk" style="width:100%;height:70px;font-size:11px;margin-top:6px" placeholder="Paste backup code"></textarea><button class="s" style="width:100%;margin-top:6px" onclick="doRestore()">Restore</button></details></div>
+ <div class="scr menu" id="s-menu"><div style="font-size:64px">🚢</div><h1>Beng Bong<br>Ship</h1>
+  <div class="pill" id="mname"></div><div class="pill" id="mcoins"></div><div class="pill" id="mship"></div><button class="g" onclick="walletOpen()">💰 Wallet · Free videos</button>
+  <button onclick="startLevel(prog.lvl)">▶ Play Level <span id="mlvl"></span></button>
+  <button class="s" onclick="show('s-lv')">Levels</button><div class="row2" style="width:230px"><button class="s" style="width:auto;font-size:14px" onclick="backupOpen()">💾 Backup</button><button class="s" style="width:auto;font-size:14px" onclick="logout()">👤 Switch</button></div><button style="background:#7c3aed" onclick="casOpen()">🎰 Casino</button><button style="background:#c2410c" onclick="openRest()">🍕 Restaurant</button><button style="background:#8b5a2b" onclick="openBar()">☕ Bar</button><button style="background:#2b7bd8" onclick="openRace()">🏁 Ship Race</button><button class="g" onclick="openShop()">🛒 Shop</button></div>
+ <div class="scr" id="s-cas"><div class="top"><button class="s" onclick="casBack()">←</button><span id="ctitle">🎰 Beng Bong Casino</span><span class="pill" id="ccoins"></span></div>
+  <div id="cbody" style="flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:8px"></div>
+  <div class="pill" style="font-size:11px;text-align:center;margin-top:6px">Virtual game coins only · no real money · about 97% return</div></div>
+ <div class="scr" id="s-bar"><div class="top"><button class="s" onclick="barStop();show('s-menu')">←</button><span id="btitle">☕ Bar</span><span class="pill" id="bcoins"></span></div>
+  <div id="bq"></div><div class="pill" id="bmsg" style="text-align:center">Serve the passengers!</div><div id="bmenu"></div><div class="bar"><button class="s" id="bup" onclick="barUp()"></button></div></div>
+ <div class="scr" id="s-race"><div class="top"><button class="s" onclick="show('s-menu')">←</button><span>🏁 Ship Race</span><span class="pill" id="rcoins"></span></div>
+  <div id="track" style="margin-top:8px"></div><div class="bar"><button class="g" id="rgo" onclick="startRace()">🏁 START RACE</button><button id="rbo" onclick="boost()" style="display:none;font-size:18px;padding:14px 26px">⚡ BOOST (tap fast!)</button></div>
+  <div id="rgar" style="overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin-top:8px"></div></div>
+ <div class="scr" id="s-lv"><div class="top"><button class="s" onclick="show('s-menu')">←</button><span>Select level</span><span class="pill" id="lcoins"></span></div><div class="grid" id="lgrid"></div></div>
+ <div class="scr" id="s-game">
+  <div class="top"><button class="s" onclick="show('s-menu')">←</button><span class="pill">Level <b id="glv"></b></span><span class="pill">🪙 <b id="gcoins"></b></span><button class="g" style="padding:8px 12px" onclick="openShop()">🛒</button></div>
+  <div class="sea" id="sea"></div><div class="tray" id="tray"></div><div id="cols"></div>
+  <div class="bar"><button class="s" id="b-slot" onclick="useSlot()"></button><button class="s" id="b-clear" onclick="useClear()"></button><button id="b-stuck" style="display:none" onclick="stuck()">📺 Stuck? Free help</button><button class="s" onclick="startLevel(G.L)">↻</button></div>
+ </div>
+ <div class="mod" id="m"><div class="mc" id="mc"></div></div>
+</div>
+<script>
+const COL=["#ef4444","#3b82f6","#22c55e","#f59e0b","#a855f7","#ec4899"];
+let SK=null,prog={lvl:1,coins:0,slot:0,clear:0},G;
+
+const save=()=>{if(!SK)return;try{localStorage.setItem(SK,JSON.stringify(prog))}catch(e){}};
+const $=i=>document.getElementById(i);
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==id));if(id=="s-menu")ui();if(id=="s-lv")levels()}
+function ui(){$("mcoins").textContent="🪙 "+prog.coins;$("mlvl").textContent=prog.lvl;$("lcoins").textContent="🪙 "+prog.coins;$("gcoins").textContent=prog.coins}
+function levels(){ui();let h="";for(let i=1;i<=50;i++)h+=`<button class="${i>prog.lvl?"lock":i<prog.lvl?"g":""}" ${i>prog.lvl?"disabled":""} onclick="startLevel(${i})">${i>prog.lvl?"🔒":i}</button>`;$("lgrid").innerHTML=h}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startLevel(L){
+ const r=rng(L*7919+5),nc=Math.min(6,2+Math.floor((L-1)/10)),ns=Math.min(30,Math.max(nc+1,3+Math.floor(L/2.4))),nCols=Math.min(6,3+Math.floor(L/12));
+ const q=shuf(Array.from({length:ns},(_,i)=>i%nc),r),pas=shuf(q.flatMap(c=>[c,c,c]),r),cols=Array.from({length:nCols},()=>[]);
+ pas.forEach((c,i)=>cols[i%nCols].push(c));
+ G={L,cols,q,ships:[null,null],buf:[],slots:5,earned:0,last:Date.now(),over:0,max:Math.max(...cols.map(c=>c.length))};
+ closeM();show("s-game");$("glv").textContent=L;$("b-stuck").style.display="none";settle();draw();
+ clearInterval(G.t);G.t=setInterval(()=>{if(!G.over&&Date.now()-G.last>20000)$("b-stuck").style.display=""},2000)}
+const rem=c=>G.cols.reduce((a,k)=>a+k.filter(x=>x==c).length,0)+G.buf.filter(x=>x==c).length;
+function settle(){
+ let ch=1;while(ch){ch=0;
+  G.ships.forEach((s,i)=>{if(s&&(s.f>=s.cap||(s.f>0&&rem(s.c)==0))){G.ships[i]=null;prog.coins+=3;G.earned+=3;ch=1}});
+  G.ships.forEach((s,i)=>{if(!s)while(G.q.length){const c=G.q.shift(),o=G.ships.find(x=>x&&x.c==c),cap=Math.min(3,rem(c)-(o?o.cap-o.f:0));if(cap>0){G.ships[i]={c,f:0,cap};ch=1;break}}});
+  G.ships.forEach(s=>{if(s)for(let k=G.buf.length-1;k>=0;k--)if(G.buf[k]==s.c&&s.f<s.cap){G.buf.splice(k,1);s.f++;ch=1}})}
+ save();draw();
+ if(!G.cols.some(c=>c.length)&&!G.buf.length&&!G.over)win()}
+function tap(ci){
+ if(G.over)return;const col=G.cols[ci];if(!col.length)return;const c=col[col.length-1];
+ G.last=Date.now();$("b-stuck").style.display="none";
+ const s=G.ships.find(s=>s&&s.c==c&&s.f<s.cap);
+ if(!s&&G.buf.length>=G.slots){stuck();return}
+ col.pop();if(s)s.f++;else G.buf.push(c);
+ settle();if(!G.over&&G.buf.length>=G.slots-1)$("b-stuck").style.display=""}
+function draw(){
+ $("sea").innerHTML=G.ships.map(s=>s?`<div class="ship" style="border-color:${COL[s.c]}"><div class="em">🚢</div><div class="dots">${Array.from({length:s.cap},(_,i)=>`<div class="dot" style="background:${i<s.f?COL[s.c]:""}"></div>`).join("")}</div></div>`:`<div class="ship" style="opacity:.4"><div class="em">⚓</div><div class="dots"><div class="dot"></div></div></div>`).join("")+
+  `<div class="nxt">NEXT${G.q.slice(0,3).map(c=>`<i style="background:${COL[c]}"></i>`).join("")}</div>`;
+ $("tray").innerHTML=Array.from({length:G.slots},(_,i)=>`<div class="dot" style="background:${G.buf[i]!=null?COL[G.buf[i]]:""}"></div>`).join("");
+ const area=$("cols"),n=G.cols.length,ps=Math.max(18,Math.min(42,Math.floor((area.clientHeight-16)/(G.max*1.12+.1)),Math.floor(area.clientWidth/n)-14));
+ area.style.setProperty("--ps",ps+"px");
+ area.innerHTML=G.cols.map((col,ci)=>`<div class="col" onclick="tap(${ci})">${col.slice().reverse().map((c,i)=>`<div class="p ${i?"":"f"}" style="background:${COL[c]}">◕‿◕</div>`).join("")}</div>`).join("");
+ $("b-slot").textContent=`＋2 Slots (${prog.slot})`;$("b-clear").textContent=`🧹 Clear Waiting (${prog.clear})`;ui()}
+function useSlot(){if(prog.slot<1||G.over)return;prog.slot--;G.slots+=2;save();closeM();draw()}
+function useClear(){if(prog.clear<1||!G.buf.length||G.over)return;prog.clear--;G.buf=[];closeM();settle()}
+function M(html){$("mc").innerHTML=html;$("m").classList.add("on")}function closeM(){$("m").classList.remove("on")}
+function stuck(){M(`<h2>😵 Stuck!</h2><p>The waiting area is full. Get help to keep going.</p>
+ <button class="g" onclick="ad('slots')">📺 Watch ad: +2 slots</button>
+ <button class="s" ${prog.slot?"":"disabled"} onclick="useSlot()">Use +2 Slots (${prog.slot})</button>
+ <button class="s" ${prog.clear?"":"disabled"} onclick="useClear()">Use Clear Waiting (${prog.clear})</button>
+ <button class="s" onclick="openShop()">🛒 Shop</button><button class="s" onclick="startLevel(G.L)">↻ Restart level</button><button class="s" onclick="closeM()">Close</button>`)}
+function win(){G.over=1;clearInterval(G.t);const c=20+G.L;prog.coins+=c;if(G.L==prog.lvl)prog.lvl++;save();ui();
+ M(G.L>=1e9?`<h2>🏆 Captain!</h2><p>All 50 levels cleared. You’re the best captain in the harbor!</p><button onclick="show('s-menu');closeM()">Menu</button>`:
+ `<h2>🎉 Level ${G.L} clear!</h2><p>+${c+G.earned} 🪙 earned</p><button onclick="ad('double',${c})">📺 Watch ad: double bonus (+${c})</button><button class="g" onclick="startLevel(${G.L+1})">Next level ▶</button><button class="s" onclick="show('s-menu');closeM()">Menu</button>`)}
+// Rewarded ad placeholder: put your ad SDK (AdMob, AdSense H5, etc.) here and call reward() when it completes.
+function ad(kind,v){let n=5;M(`<h2>📺 Rewarded ad</h2><p>Demo placeholder. Your ad network goes here.</p><div class="pill" id="adt">Reward in ${n}s</div>`);
+ const t=setInterval(()=>{n--;if(n>0){$("adt").textContent=`Reward in ${n}s`;return}clearInterval(t);
+  M(`<h2>✅ Reward ready!</h2><button class="g" id="claim">Claim reward</button>`);
+  $("claim").onclick=()=>reward(kind,v)},1000)}
+function reward(kind,v){
+ if(kind=="slots"){G.slots+=2;closeM();draw()}
+ else if(kind=="double"){prog.coins+=v;save();ui();M(`<h2>🪙 +${v} coins!</h2><button class="g" onclick="startLevel(${G.L+1})">Next level ▶</button>`)}
+ else if(kind=="coins"){prog.coins+=50;save();ui();openShop()}}
+function buy(k,cost){if(prog.coins<cost)return;prog.coins-=cost;prog[k]++;save();ui();if(G)draw();openShop()}
+function openShop(){M(`<h2>🛒 Shop</h2><div class="pill">🪙 ${prog.coins}</div>
+ <div class="item"><span>➕ 2 Extra Slots<small>Owned: ${prog.slot}</small></span><button ${prog.coins<60?"disabled":""} onclick="buy('slot',60)">60 🪙</button></div>
+ <div class="item"><span>🧹 Clear Waiting<small>Owned: ${prog.clear}</small></span><button ${prog.coins<40?"disabled":""} onclick="buy('clear',40)">40 🪙</button></div>
+ <div class="item"><span>📺 Free coins<small>Watch an ad</small></span><button class="g" onclick="ad('coins')">+50 🪙</button></div>
+ <button class="s" onclick="closeM()">Close</button>`)}
+ui();
+// ===== SHIP RACE: GNV Atlas vs GNV Splendid (fictional game stats) =====
+const SH={atlas:{n:"GNV Atlas",base:6,pass:420},splendid:{n:"GNV Splendid",base:6.2,pass:400}};
+const UP={speed:["⚡ Speed","Higher top speed"],engine:["🔧 Engine","Faster acceleration and more power"],pass:["🧳 Max passengers","More coins per race, but heavier ship"],staff:["👨‍✈️ Crew","Cuts the weight penalty, boosts payout"]};
+prog.ships=prog.ships||{};for(const k in SH)prog.ships[k]=Object.assign({speed:0,engine:0,pass:0,staff:0},prog.ships[k]);
+let R={sel:"atlas",run:0};
+const cost=l=>Math.round(30*Math.pow(l+1,1.4)/5)*5;
+function stats(k,lv){const cap=SH[k].pass+80*lv.pass,load=cap/(SH[k].pass+800),pen=.18*load*(1-.07*lv.staff);
+ return{cap,top:(SH[k].base+.5*lv.speed+.3*lv.engine)*(1-pen),acc:.8+.25*lv.engine,pay:Math.round(cap*.06*(1+.08*lv.staff))}}
+function openRace(){show('s-race');raceUI()}
+function selShip(k){if(R.run)return;R.sel=k;raceUI()}
+function raceUI(){const k=R.sel,lv=prog.ships[k],st=stats(k,lv),o=k=="atlas"?"splendid":"atlas";$("rcoins").textContent="🪙 "+prog.coins;
+ $("track").innerHTML=`<div class="lane"><b>YOU · ${SH[k].n}</b><span class="sh" id="t0">🚢</span></div><div class="lane" style="filter:hue-rotate(40deg)"><b>RIVAL · ${SH[o].n}</b><span class="sh" id="t1">🚢</span></div>`;
+ $("rgar").innerHTML=`<div class="row2">${Object.keys(SH).map(x=>`<button class="${x==k?"":"s"}" onclick="selShip('${x}')">${SH[x].n}</button>`).join("")}</div><div class="pill">${(st.top*4.5).toFixed(1)} kn · ${st.cap} passengers · ${st.cars} cars · payout ~${st.pay+15}-${st.pay+60} 🪙</div>`+Object.keys(UP).map(u=>{const l=lv[u],mx=0;return `<div class="item"><span>${UP[u][0]} <b>Lv ${l}</b><small>${UP[u][1]}</small></span><button ${mx||prog.coins<cost(l)?"disabled":""} onclick="upg('${u}')">${mx?"MAX":cost(l)+" 🪙"}</button></div>`}).join("")}
+function upg(u){if(R.run)return;const l=prog.ships[R.sel][u],c=cost(l);if(prog.coins>=c){prog.coins-=c;prog.ships[R.sel][u]++;save();raceUI()}}
+function startRace(){if(R.run)return;const k=R.sel,o=k=="atlas"?"splendid":"atlas",lv=prog.ships[k],avg=Math.round(Object.values(lv).reduce((a,b)=>a+b,0)/5),rl={};
+ for(const u in UP)rl[u]=Math.max(0,avg+Math.floor(Math.random()*3)-1);
+ R.a={x:0,v:0,s:stats(k,lv)};R.b={x:0,v:0,s:stats(o,rl)};R.boost=0;R.run=1;R.last=performance.now();
+ $("rgo").style.display="none";$("rbo").style.display="";requestAnimationFrame(tick)}
+function boost(){if(R.run)R.boost=Math.min(3,R.boost+.6)}
+function tick(t){if(!R.run)return;const dt=Math.min(.05,(t-R.last)/1000);R.last=t;
+ for(const s of[R.a,R.b]){const top=s.s.top+(s==R.a?R.boost:0);s.v+=(top-s.v)*Math.min(1,s.s.acc*dt);s.x+=s.v*dt}
+ R.boost=Math.max(0,R.boost-2*dt);$("t0").style.left=Math.min(86,R.a.x*.86)+"%";$("t1").style.left=Math.min(86,R.b.x*.86)+"%";
+ if(R.a.x>=100||R.b.x>=100)endRace();else requestAnimationFrame(tick)}
+function endRace(){R.run=0;const win=R.a.x>=R.b.x,pay=R.a.s.pay+(win?60:15);prog.coins+=pay;save();
+ $("rgo").style.display="";$("rbo").style.display="none";
+ M(`<h2>${win?"🏆 You won!":"😢 You lost"}</h2><p>+${pay} 🪙 for ${R.a.s.cap} passengers + ${R.a.s.cars} cars</p><button onclick="ad('rdouble',${pay})">📺 Watch ad: double (+${pay})</button><button class="g" onclick="closeM();raceUI()">Upgrade ship</button>`)}
+const _rw=reward;reward=function(kind,v){if(kind=="rdouble"){prog.coins+=v;save();M(`<h2>🪙 +${v} coins!</h2><button class="g" onclick="closeM();raceUI()">Upgrade ship</button>`)}else _rw(kind,v)};
+// ===== SHIP COIN WALLET: 1000 Ship Coin = $0.50 (display only), unlimited videos =====
+const VID=20,RATE=0.0005;prog.ship=prog.ship||0;
+const usd=n=>"$"+(n*RATE).toFixed(3);
+const _ui=ui;ui=function(){_ui();$("mship").textContent="⚓ "+prog.ship+" Ship Coin ≈ "+usd(prog.ship)};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200)}
+function walletOpen(){const pct=Math.min(100,prog.ship/10);M(`<h2>💰 Ship Coin Wallet</h2><div class="bal">⚓ ${prog.ship}</div><p>≈ ${usd(prog.ship)} · 1000 Ship Coin = $0.50</p><div class="bar2"><i style="width:${pct}%"></i></div><p>${prog.ship>=1000?"You reached 1000 Ship Coin!":prog.ship+" / 1000 Ship Coin"}</p>
+ <button class="g" onclick="ad('wallet')">📺 Watch video: +${VID} Ship Coin</button><p>Unlimited videos · every video pays Ship Coin</p>
+ <button disabled>💸 Withdraw to PayPal · Coming soon</button><button class="s" onclick="closeM()">Close</button>`)}
+const _rw2=reward;reward=function(kind,v){prog.ship+=VID;save();ui();toast("+"+VID+" ⚓ Ship Coin");if(kind=="wallet")walletOpen();else _rw2(kind,v)};
+ui();
+// Market rate: 1000 Ship Coin = $0.50. Balance has no cap: it grows with every video.
+walletOpen=function(){const b=prog.ship,blocks=Math.floor(b/1000),pct=(b%1000)/10,f=n=>n.toLocaleString("en-US");
+ M(`<h2>💰 Ship Coin Wallet</h2><div class="bal">⚓ ${f(b)}</div><p>Worth ${usd(b)} at market price</p>
+ <div class="item"><span>📈 Market price<small>1000 Ship Coin = $0.50</small></span><b>$0.50</b></div>
+ <div class="item"><span>🔄 Convertible now<small>${blocks} × 1000 Ship Coin</small></span><b>$${(blocks*.5).toFixed(2)}</b></div>
+ <div class="bar2"><i style="width:${pct}%"></i></div><p>${f(b%1000)} / 1,000 to the next $0.50</p>
+ <button class="g" onclick="ad('wallet')">📺 Watch video: +${VID} Ship Coin</button><p>Unlimited videos · no balance limit</p>
+ <button disabled>💸 Convert &amp; withdraw to PayPal · Coming soon</button><button class="s" onclick="closeM()">Close</button>`)};
+// Game coins convert to Ship Coin: CONV game coins = 1 Ship Coin (change CONV to tune the rate)
+const CONV=5;
+function convertCoins(){const n=Math.floor(prog.coins/CONV);if(!n)return;prog.coins-=n*CONV;prog.ship+=n;save();ui();toast("+"+n+" ⚓ Ship Coin");walletOpen()}
+walletOpen=function(){const b=prog.ship,blocks=Math.floor(b/1000),pct=(b%1000)/10,f=n=>n.toLocaleString("en-US"),can=Math.floor(prog.coins/CONV);
+ M(`<h2>💰 Ship Coin Wallet</h2><div class="bal">⚓ ${f(b)}</div><p>Worth ${usd(b)} · 1000 Ship Coin = $0.50</p>
+ <div class="item"><span>🪙 Game coins<small>${CONV} game coins = 1 Ship Coin</small></span><b>${f(prog.coins)}</b></div>
+ <button class="g" ${can?"":"disabled"} onclick="convertCoins()">🔄 Convert all → +${f(can)} ⚓ (${usd(can)})</button>
+ <div class="item"><span>🔄 Convertible to cash<small>${blocks} × 1000 Ship Coin</small></span><b>$${(blocks*.5).toFixed(2)}</b></div>
+ <div class="bar2"><i style="width:${pct}%"></i></div><p>${f(b%1000)} / 1,000 to the next $0.50</p>
+ <button class="g" onclick="ad('wallet')">📺 Watch video: +${VID} Ship Coin</button>
+ <button disabled>💸 Withdraw to PayPal · Coming soon</button><button class="s" onclick="closeM()">Close</button>`)};
+// ===== UPDATE: ships carry cars, endless levels =====
+UP.cars=["🚗 Car deck","Carry more cars: big payout, heavier ship"];
+for(const k in SH)prog.ships[k].cars=prog.ships[k].cars||0;
+const dl=l=>l<=10?l:10+(l-10)*.3;
+stats=function(k,lv){const cap=SH[k].pass+80*lv.pass,cars=60+12*lv.cars,load=Math.min(1.5,cap/(SH[k].pass+800)*.75+cars/180*.25),pen=.18*load*Math.max(.2,1-.07*dl(lv.staff));
+ return{cap,cars,top:(SH[k].base+.5*dl(lv.speed)+.3*dl(lv.engine))*(1-pen),acc:.8+.25*dl(lv.engine),pay:Math.round((cap*.06+cars*.25)*(1+.08*dl(lv.staff)))}};
+levels=function(){ui();const N=Math.max(50,prog.lvl+5);let h="";for(let i=1;i<=N;i++)h+=`<button class="${i>prog.lvl?"lock":i<prog.lvl?"g":""}" ${i>prog.lvl?"disabled":""} onclick="startLevel(${i})">${i>prog.lvl?"🔒":i}</button>`;$("lgrid").innerHTML=h};
+// SIM top-up options (coming soon)
+const _wo=walletOpen;walletOpen=function(){_wo();const mc=$("mc"),bx=document.createElement("div");
+ bx.innerHTML=`<p>📱 SIM top-up with Ship Coin · Coming soon</p><div class="row2" style="flex-wrap:wrap;margin-top:6px">${["Vodafone","WIN","3","Lyca Mobile"].map(n=>`<button class="s" disabled style="flex:1 1 40%">${n}<br><small>Coming soon</small></button>`).join("")}</div>`;
+ mc.insertBefore(bx,mc.lastElementChild)};
+// Money transfer options (coming soon)
+const _wo2=walletOpen;walletOpen=function(){_wo2();const mc=$("mc"),bx=document.createElement("div");
+ bx.innerHTML=`<p>💸 Money transfer with Ship Coin · Coming soon</p><div class="row2" style="flex-wrap:wrap;margin-top:6px">${["MoneyGram","Ria","Western Union"].map(n=>`<button class="s" disabled style="flex:1 1 40%">${n}<br><small>Coming soon</small></button>`).join("")}</div>`;
+ mc.insertBefore(bx,mc.lastElementChild)};
+// Ship drawings for the race lanes (stylized, not exact copies of the real ships)
+function shipSVG(k){const a=k=="atlas",H=a?"#0d2b5e":"#0b4f8a",S=a?"#e11d48":"#fbbf24",x=a?14:8,w=a?56:68;
+ return `<svg width="66" height="30" viewBox="0 0 90 40" style="display:block"><path d="M3 26H87L78 36H12Z" fill="${H}"/><rect x="5" y="26" width="80" height="3" fill="${S}"/><rect x="${x}" y="16" width="${w}" height="10" rx="2" fill="#fff"/><rect x="${x+8}" y="8" width="${w-16}" height="8" rx="2" fill="#f1f5f9"/>${a?"":`<rect x="${x+16}" y="3" width="${w-32}" height="5" rx="2" fill="#e2e8f0"/>`}<rect x="${a?44:50}" y="1" width="9" height="7" fill="${S}"/><path d="M${x+4} 21H${x+w-4}" stroke="#60a5fa" stroke-width="2" stroke-dasharray="3 2"/></svg>`}
+const _ru=raceUI;raceUI=function(){_ru();const k=R.sel,o=k=="atlas"?"splendid":"atlas";$("t0").innerHTML=shipSVG(k);$("t1").innerHTML=shipSVG(o)};
+// ===== SHIP RACE v2: 20 GNV ships, bet on the winner, buy and upgrade ships, owned ships enter the race =====
+const FLN=["GNV Atlas","GNV Splendid","La Suprema","Excelsior","Excellent","Fantastic","Majestic","Rhapsody","GNV Spirit","GNV Sirio","GNV Auriga","GNV Altair","GNV Phoenix","GNV Pegasus","GNV Blu","GNV Cristal","GNV Allegra","GNV Sealand","Tenacia","Forza"];
+const zl=()=>({speed:0,engine:0,pass:0,staff:0,cars:0}),price=i=>50+i*70;
+prog.fl=prog.fl||{};
+if(!prog.fl[0])prog.fl[0]=Object.assign(zl(),prog.ships&&prog.ships.atlas);
+if(!prog.fl[1])prog.fl[1]=Object.assign(zl(),prog.ships&&prog.ships.splendid);
+const fb=i=>({base:5.5+((i*37)%10)*.08,pass:300+((i*53)%10)*30});
+function st2(i,lv){const b=fb(i),cap=b.pass+80*lv.pass,cars=60+12*lv.cars,load=Math.min(1.5,cap/(b.pass+800)*.75+cars/180*.25),pen=.18*load*Math.max(.2,1-.07*dl(lv.staff));
+ return{cap,cars,top:(b.base+.5*dl(lv.speed)+.3*dl(lv.engine))*(1-pen),acc:.8+.25*dl(lv.engine),pay:Math.round((cap*.06+cars*.25)*(1+.08*dl(lv.staff)))}}
+shipSVG=function(i,w){w=w||66;const H=`hsl(${i*47%360} 55% 26%)`,S=`hsl(${(i*47+170)%360} 85% 55%)`,a=i%2==0,x=a?14:8,ww=a?56:68;
+ return `<svg width="${w}" height="${w*.455}" viewBox="0 0 90 40" style="display:block"><path d="M3 26H87L78 36H12Z" fill="${H}"/><rect x="5" y="26" width="80" height="3" fill="${S}"/><rect x="${x}" y="16" width="${ww}" height="10" rx="2" fill="#fff"/><rect x="${x+8}" y="8" width="${ww-16}" height="8" rx="2" fill="#f1f5f9"/>${a?"":`<rect x="${x+16}" y="3" width="${ww-32}" height="5" rx="2" fill="#e2e8f0"/>`}<rect x="${a?44:50}" y="1" width="9" height="7" fill="${S}"/><path d="M${x+4} 21H${x+ww-4}" stroke="#60a5fa" stroke-width="2" stroke-dasharray="3 2"/></svg>`};
+function setupRace(){const own=FLN.map((_,i)=>i).filter(i=>prog.fl[i]&&prog.ent[i]!==0),vs=own.flatMap(i=>Object.values(prog.fl[i])),avg=Math.round(vs.reduce((a,b)=>a+b,0)/Math.max(1,vs.length));
+ let ids=own.slice().sort(()=>Math.random()-.5).slice(0,6);const rest=FLN.map((_,i)=>i).filter(i=>!prog.fl[i]).sort(()=>Math.random()-.5);
+ while(ids.length<6&&rest.length)ids.push(rest.shift());ids.sort(()=>Math.random()-.5);
+ const sh=ids.map(i=>{const o=!!prog.fl[i],l=o?prog.fl[i]:zl();if(!o)for(const u in l)l[u]=Math.max(0,avg+Math.floor(Math.random()*3)-1);return{i,o,l,s:st2(i,l)}});
+ const w=sh.map(x=>Math.pow(x.s.top,6)),t=w.reduce((a,b)=>a+b,0);sh.forEach((x,j)=>x.odds=Math.max(1.2,Math.round(.92/(w[j]/t)*10)/10));
+ R.setup=sh;R.pick=sh.some(x=>x.i==R.pick)?R.pick:sh[0].i;if(R.stake==null)R.stake=10}
+raceUI=function(){$("rcoins").textContent="🪙 "+prog.coins;if(!R.setup)setupRace();R.view=R.view||"race";
+ $("track").innerHTML=R.view=="race"?R.setup.map((x,j)=>`<div class="lane" style="height:36px;margin:3px 0;${x.i==R.pick?"outline:3px solid #fff;":""}"><b>${FLN[x.i]}${x.o?" ★":""}</b><span class="sh" id="l${j}" style="bottom:1px">${shipSVG(x.i,52)}</span></div>`).join(""):"";
+ $("rgo").style.display=R.view=="race"&&!R.run?"":"none";$("rbo").style.display="none";
+ $("rgar").innerHTML=`<div class="row2"><button class="${R.view=="race"?"":"s"}" onclick="R.view='race';raceUI()">🏁 Race</button><button class="${R.view=="fleet"?"":"s"}" onclick="R.view='fleet';raceUI()">🛒 Buy Ship</button></div>`+(R.view=="race"?raceCtl():fleetCtl())};
+function pickShip(i){if(!R.run){R.pick=i;raceUI()}}
+function raceCtl(){const p=R.setup.find(x=>x.i==R.pick),st=prog.coins>=R.stake?R.stake:0;
+ return `<div class="pill">Pick the winner. Ships race on their own. ★ = your ship.</div>`+R.setup.map(x=>`<div class="item" onclick="pickShip(${x.i})" style="cursor:pointer;${x.i==R.pick?"outline:3px solid var(--acc)":""}"><span>${x.i==R.pick?"✅ ":""}${FLN[x.i]}${x.o?" ★":""}<small>${(x.s.top*4.5).toFixed(1)} kn</small></span><b>x${x.odds}</b></div>`).join("")+
+ `<div class="row2">${[0,10,50,100,500].map(v=>`<button class="${st==v?"":"s"}" ${prog.coins<v?"disabled":""} onclick="R.stake=${v};raceUI()">${v?v+"🪙":"Free"}</button>`).join("")}</div><div class="pill">Bet ${st} 🪙 on ${FLN[R.pick]} → win ${st?Math.round(st*p.odds):5} 🪙</div>`}
+function fleetCtl(){const f=R.fsel==null?0:R.fsel;R.fsel=f;const lv=prog.fl[f];
+ let h=`<div class="pill">🪙 ${prog.coins} · Owned ${FLN.filter((_,i)=>prog.fl[i]).length}/20 · choose which ships race</div><div style="display:flex;flex-wrap:wrap;gap:6px">`+FLN.map((n,i)=>`<button class="${i==f?"":"s"}" style="font-size:12px;padding:8px" onclick="R.fsel=${i};raceUI()">${prog.fl[i]?"★ ":"🔒 "}${n}</button>`).join("")+`</div>`;
+ if(!lv){const p=price(f);h+=`<div class="item"><span>${FLN[f]}<small>${(fb(f).base*4.5).toFixed(1)} kn base · ${fb(f).pass} passengers</small></span><button ${prog.coins<p?"disabled":""} onclick="buyShip(${f})">Buy ${p} 🪙</button></div>`}
+ else{const st=st2(f,lv);h+=`<div class="pill">${FLN[f]}: ${(st.top*4.5).toFixed(1)} kn · ${st.cap} passengers · ${st.cars} cars</div><button class="${prog.ent[f]===0?"":"g"}" onclick="toggleEnt(${f})">${prog.ent[f]===0?"➕ Add to the race":"✅ In the race (tap to remove)"}</button>`+["speed","pass","cars","engine","staff"].map(u=>{const l=lv[u];return `<div class="item"><span>${UP[u][0]} <b>Lv ${l}</b><small>${UP[u][1]}</small></span><button ${prog.coins<cost(l)?"disabled":""} onclick="upg('${u}')">${cost(l)} 🪙</button></div>`}).join("")}
+ return h}
+function buyShip(i){const p=price(i);if(prog.coins<p||prog.fl[i])return;prog.coins-=p;prog.fl[i]=zl();R.setup=null;save();ui();toast("🚢 "+FLN[i]+" is yours!");raceUI()}
+upg=function(u){const l=prog.fl[R.fsel][u],c=cost(l);if(prog.coins>=c){prog.coins-=c;prog.fl[R.fsel][u]++;R.setup=null;save();ui();raceUI()}};
+startRace=function(){if(R.run||R.view!="race")return;const st=prog.coins>=R.stake?R.stake:0;R.st=st;prog.coins-=st;save();ui();$("rcoins").textContent="🪙 "+prog.coins;
+ R.sh=R.setup.map(x=>Object.assign({},x,{x:0,v:0}));R.run=1;R.last=performance.now();$("rgo").style.display="none";
+ $("rgar").innerHTML=`<div class="pill">Your pick: ${FLN[R.pick]} · bet ${st} 🪙 · good luck! 🍀</div>`;requestAnimationFrame(tick)};
+tick=function(t){if(!R.run)return;const dt=Math.min(.05,(t-R.last)/1000);R.last=t;
+ R.sh.forEach((s,j)=>{const top=s.s.top*(1+Math.sin(t/700+j*2)*.04);s.v+=(top-s.v)*Math.min(1,s.s.acc*dt);s.x+=s.v*dt;$("l"+j).style.left=Math.min(86,s.x*.86)+"%"});
+ if(R.sh.some(s=>s.x>=100))endRace();else requestAnimationFrame(tick)};
+endRace=function(){R.run=0;const w=R.sh.reduce((a,b)=>b.x>a.x?b:a),pw=R.sh.find(s=>s.i==R.pick),won=w.i==R.pick;let pay=0;
+ R.sh.forEach(s=>{if(s.o)pay+=Math.round(s.s.pay/4)});if(w.o)pay+=w.s.pay+60;
+ const bw=won?(R.st?Math.round(R.st*pw.odds):5):0;pay+=bw;prog.coins+=pay;save();R.setup=null;ui();
+ M(`<h2>🏆 ${FLN[w.i]} wins!</h2><p>${won?"✅ Your bet won! +"+bw+" 🪙":"❌ Your bet lost"+(R.st?" (−"+R.st+" 🪙)":"")}</p><p>${w.o?"Your ship won the race! ":""}Total earned: +${pay} 🪙</p>`+(pay>0?`<button onclick="ad('rdouble',${pay})">📺 Watch ad: double (+${pay})</button>`:"")+`<button class="g" onclick="closeM();raceUI()">Next race</button>`)};
+prog.ent=prog.ent||{};
+function toggleEnt(i){prog.ent[i]=prog.ent[i]===0?1:0;R.setup=null;save();raceUI()}
+const _fc=fleetCtl;fleetCtl=function(){let h=_fc();const f=R.fsel,p=price(f);if(!prog.fl[f]&&prog.coins<p)h+=`<div class="pill">You need ${p-prog.coins} more 🪙 to buy ${FLN[f]}</div>`;return h+`<button class="g" onclick="ad('coins100')">📺 Watch ad: +100 🪙</button>`};
+const _rw3=reward;reward=function(k,v){if(k=="coins100"){prog.coins+=100;prog.ship+=VID;save();ui();closeM();toast("+100 coins");raceUI()}else _rw3(k,v)};
+// ===== BAR SERVICE: passengers queue, order, pay =====
+prog.bar=prog.bar||0;
+const BP=[["☕","Coffee",5,1.0],["🥛","Cappuccino",8,1.5],["🍵","Americano",7,1.2],["🍦","Ice cream",6,.8],["🥪","Panini",12,2.0]];
+const FACES=["🧑","👩","👨","🧓","👧","👦","👵","🧔"];
+let B={run:0,cd:[0,0,0,0,0],q:[]};
+function barBuild(){$("bmenu").innerHTML=BP.map((p,i)=>`<button id="pb${i}" class="s" style="padding:10px 2px;font-size:26px;line-height:1.1" onclick="serve(${i})">${p[0]}<br><small style="font-size:11px">${p[1]}<br>${p[2]} 🪙</small></button>`).join("")}
+function openBar(){show("s-bar");barBuild();barUI();if(!B.run)M(`<h2>☕ Bar Service</h2><p>Passengers line up and order. Tap the right product and they pay you. Shift = 60 seconds. Faster service means bigger tips!</p><button class="g" onclick="barStart()">▶ Start shift</button><button class="s" onclick="closeM();show('s-menu')">Back</button>`)}
+function barStart(){closeM();clearInterval(B.t);B={run:1,t:60,q:[],earned:0,served:0,lost:0,next:.5,cd:[0,0,0,0,0],el:0};$("bmsg").textContent="Serve the passengers!";barBuild();barUI();B.t=setInterval(barTick,200)}
+function barStop(){B.run=0;clearInterval(B.t)}
+function newCust(){const n=1+(Math.random()<.3+B.el/150?1:0)+(B.el>35&&Math.random()<.3?1:0),o=[];for(let i=0;i<n;i++)o.push(Math.floor(Math.random()*BP.length));const mx=Math.max(14,26-B.el/6);return{face:FACES[Math.floor(Math.random()*FACES.length)],o,d:o.map(()=>0),p:mx,mx}}
+function barTick(){if(!B.run)return;B.t-=.2;B.el+=.2;B.next-=.2;
+ if(B.next<=0&&B.q.length<4){B.q.push(newCust());B.next=Math.max(1.8,4.2-B.el/25)+Math.random()*1.5}
+ B.q.forEach(c=>c.p-=.2);
+ for(let i=B.q.length-1;i>=0;i--)if(B.q[i].p<=0){B.q.splice(i,1);B.lost++;$("bmsg").textContent="😠 A passenger left without being served!"}
+ B.cd=B.cd.map(x=>Math.max(0,x-.2));
+ if(B.t<=0){barEnd();return}barUI()}
+function serve(p){if(!B.run||B.cd[p]>0)return;
+ const c=B.q.find(c=>c.o.some((x,j)=>x==p&&!c.d[j]));
+ if(!c){$("bmsg").textContent="❌ Nobody ordered "+BP[p][1];if(B.q[0])B.q[0].p-=2;return}
+ B.cd[p]=BP[p][3]*Math.max(.3,1-.07*prog.bar);
+ c.d[c.o.findIndex((x,j)=>x==p&&!c.d[j])]=1;
+ if(c.d.every(Boolean)){const base=c.o.reduce((a,x)=>a+BP[x][2],0),pay=Math.round(base*(1+.1*prog.bar)),tip=Math.round(c.p/c.mx*base*.5);
+  B.q.splice(B.q.indexOf(c),1);B.earned+=pay+tip;B.served++;prog.coins+=pay+tip;save();ui();$("bmsg").textContent=`💰 ${c.face} paid ${pay} + tip ${tip} 🪙`}
+ else $("bmsg").textContent="✅ "+BP[p][1]+" served";barUI()}
+function barUI(){$("bcoins").textContent="🪙 "+prog.coins;$("btitle").textContent=B.run?`⏱ ${Math.ceil(B.t)}s · +${B.earned}🪙`:(VEN=="rest"?"🍕 Restaurant":"☕ Bar");
+ $("bq").innerHTML=(B.q||[]).map((c,i)=>`<div class="cust" style="${i?"":"outline:3px solid var(--acc)"}"><div style="font-size:30px">${c.face}</div><div>${c.o.map((p,j)=>`<span style="opacity:${c.d[j]?.25:1}">${BP[p][0]}</span>`).join("")}</div><div class="bar2"><i style="width:${Math.max(0,c.p/c.mx*100)}%;background:${c.p/c.mx<.3?"#ef4444":"#2fa84f"}"></i></div></div>`).join("")||"<p style='margin:auto'>Waiting for passengers…</p>";
+ BP.forEach((_,i)=>{const b=$("pb"+i);if(b){b.disabled=!B.run||B.cd[i]>0}});
+ $("bup").textContent=`⬆ Upgrade service Lv ${prog.bar}: faster, +10% pay · ${cost(prog.bar)} 🪙`;$("bup").disabled=prog.coins<cost(prog.bar)}
+function barUp(){const c=cost(prog.bar);if(prog.coins<c)return;prog.coins-=c;prog.bar++;save();ui();barUI()}
+function barEnd(){barStop();barUI();M(`<h2>🏁 Shift over!</h2><p>Served ${B.served} · left angry ${B.lost}</p><div class="bal">+${B.earned} 🪙</div>`+(B.earned>0?`<button onclick="ad('bdouble',${B.earned})">📺 Watch ad: double (+${B.earned})</button>`:"")+`<button class="g" onclick="barStart()">▶ Next shift</button><button class="s" onclick="closeM();show('s-menu')">Menu</button>`)}
+const _rw4=reward;reward=function(k,v){if(k=="bdouble"){prog.coins+=v;prog.ship+=VID;save();ui();barUI();M(`<h2>🪙 +${v} coins!</h2><button class="g" onclick="barStart()">▶ Next shift</button><button class="s" onclick="closeM();show('s-menu')">Menu</button>`)}else _rw4(k,v)};
+// ===== ITALIAN RESTAURANT: pizzeria + pasta (same service game as the bar) =====
+const V_BAR=BP.map(x=>x.slice()),V_REST=[["🍕","Margherita",10,2],["🍕","Pepperoni",12,2.4],["🍝","Spaghetti",11,2.2],["🍝","Carbonara",13,2.6],["🥘","Lasagna",15,3],["🍰","Tiramisu",8,1]];
+let VEN="bar";
+const _bb=barBuild;barBuild=function(){_bb();$("bmenu").style.gridTemplateColumns=`repeat(${BP.length},1fr)`};
+function openVenue(v){barStop();B.q=[];VEN=v;BP.length=0;(v=="rest"?V_REST:V_BAR).forEach(x=>BP.push(x));show("s-bar");barBuild();barUI();
+ M(`<h2>${v=="rest"?"🍕 Pizzeria & Pasta":"☕ Bar Service"}</h2><p>${v=="rest"?"Passengers sit down at your Italian restaurant. Make the right pizza or pasta and they pay. Shift = 60 seconds.":"Passengers line up and order. Tap the right product and they pay you. Shift = 60 seconds."}</p><button class="g" onclick="barStart()">▶ Start shift</button><button class="s" onclick="closeM();show('s-menu')">Back</button>`)}
+openBar=function(){openVenue("bar")};function openRest(){openVenue("rest")}
+if(!prog.rst1){prog.coins=0;prog.rst1=1;save();ui()}
+// ===== PLAYER PROFILE: name + secret code (saves levels and coins) =====
+const hsh=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
+const pkey=n=>"bb_p_"+n.trim().toLowerCase();
+const z5=()=>({speed:0,engine:0,pass:0,staff:0,cars:0});
+function freshProg(){return{lvl:1,coins:0,slot:0,clear:0,ship:0,bar:0,ships:{atlas:z5(),splendid:z5()},fl:{0:z5(),1:z5()},ent:{}}}
+function lerr(m){$("lerr").textContent=m}
+function loadProfile(rec){for(const k in prog)delete prog[k];Object.assign(prog,freshProg(),rec);SK=pkey(rec.name);
+ try{localStorage.setItem("bb_last",rec.name)}catch(e){}save();$("mname").textContent="👤 "+rec.name;ui();show("s-menu")}
+function doLogin(){const n=$("lname").value.trim(),c=$("lcode").value.trim();
+ if(n.length<2||n.length>14)return lerr("Name must be 2 to 14 characters");if(c.length<4)return lerr("Code must be at least 4 characters");
+ const h=hsh(n.toLowerCase()+"|"+c);let raw=null;try{raw=localStorage.getItem(pkey(n))}catch(e){}
+ if(raw){const rec=JSON.parse(raw);if(rec.h!==h)return lerr("Wrong code for this name");lerr("");loadProfile(rec);return}
+ 
+ lerr("");loadProfile(Object.assign(freshProg(),{name:n,h}));toast("✅ Welcome, "+n+"! Remember your code.")}
+function doRestore(){const t=$("lbk").value.trim(),n=$("lname").value.trim(),c=$("lcode").value.trim();
+ try{if(!t.startsWith("BB1."))throw 0;const rec=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+  if(rec.h!==hsh(n.toLowerCase()+"|"+c)||rec.name.toLowerCase()!==n.toLowerCase())return lerr("Name or code does not match this backup");
+  lerr("");loadProfile(rec);toast("✅ Progress restored")}catch(e){lerr("Invalid backup code")}}
+function logout(){SK=null;try{localStorage.removeItem("bb_last")}catch(e){}$("lcode").value="";show("s-login")}
+function backupOpen(){const code="BB1."+btoa(unescape(encodeURIComponent(JSON.stringify(prog))));
+ M(`<h2>💾 Backup code</h2><p>Copy this code and keep it safe. On a new phone, open "Restore from backup code", paste it, and enter your name and secret code.</p><textarea id="bk" readonly style="width:100%;height:90px;font-size:11px">${code}</textarea><button class="g" onclick="$('bk').select();document.execCommand('copy');toast('Copied!')">📋 Copy</button><button class="s" onclick="closeM()">Close</button>`)}
+(function(){let n=null;try{n=localStorage.getItem("bb_last")}catch(e){}
+ if(n){try{const raw=localStorage.getItem(pkey(n));if(raw){loadProfile(JSON.parse(raw));return}}catch(e){}$("lname").value=n}})();
+// ===== CASINO: Beng Bong Roulette, Rocket, Bomb, Patoku (virtual coins only, ~97% return) =====
+let C={bet:10,nb:3,diff:.8,view:"hub",rb:"red"};
+const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+const cb=h=>{$("cbody").innerHTML=h},cu=()=>{$("ccoins").textContent="🪙 "+prog.coins},ctitle=t=>{$("ctitle").textContent=t;cu()};
+const cres=(s,p)=>{prog.cnet=(prog.cnet||0)+p-s};
+function chips(){return `<div class="row2">${[10,50,100,500].map(v=>`<button class="${C.bet==v?"":"s"}" ${prog.coins<v?"disabled":""} onclick="C.busy||(C.bet=${v},C.re())">${v}</button>`).join("")}</div>`}
+function casOpen(){if(!prog.adult){M(`<h2>🔞 18+ only</h2><p>The casino uses virtual coins only, never real money. Are you 18 or older?</p><button class="g" onclick="prog.adult=1;save();closeM();casOpen()">I am 18+</button><button class="s" onclick="closeM()">No</button>`);return}show("s-cas");casHub()}
+function casBack(){if(C.leave){C.leave();C.leave=null}if(C.view=="hub")show("s-menu");else casHub()}
+function casHub(){C.view="hub";C.re=casHub;ctitle("🎰 Beng Bong Casino");
+ cb(`<div class="pill" style="text-align:center">Pick a game. Virtual 🪙 only · play responsibly. Casino winnings cannot be converted to Ship Coin.</div>`+[["rou","🎡 Beng Bong Roulette","Red, black or numbers · up to x36"],["roc","🚀 Beng Bong Rocket","Cash out before it explodes"],["bom","💣 Beng Bong Bomb","Find the gems, avoid the bombs"],["pat","🦆 Beng Bong Patoku","Cross the road, don’t get hit"]].map(g=>`<button class="s" style="text-align:left;padding:16px" onclick="${g[0]}UI()"><b>${g[1]}</b><br><small>${g[2]}</small></button>`).join(""))}
+// --- Roulette (European, 1 zero) ---
+const RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+function rouUI(){C.view="rou";C.re=rouUI;ctitle("🎡 Beng Bong Roulette");
+ const bets=[["red","🔴 Red x2"],["black","⚫ Black x2"],["odd","Odd x2"],["even","Even x2"],["low","1-18 x2"],["high","19-36 x2"],["zero","🟢 Zero x36"],["num","Number x36"]];
+ cb(`<div class="bal" style="text-align:center" id="rball">${C.lastRes==null?"🎡":C.lastRes}</div>`+chips()+`<div class="row2" style="flex-wrap:wrap">${bets.map(b=>`<button class="${C.rb==b[0]?"":"s"}" style="flex:1 1 40%" onclick="C.busy||(C.rb='${b[0]}',rouUI())">${b[1]}</button>`).join("")}</div>`+(C.rb=="num"?`<input id="rnum" class="inp" style="width:100%" type="number" min="0" max="36" placeholder="Number 0-36" value="${C.rn??""}">`:"")+`<button class="g" onclick="rouSpin()">🎡 SPIN · ${C.bet} 🪙</button><div class="pill" id="rmsg" style="text-align:center">Choose a bet and spin</div>`)}
+function rouSpin(){if(C.busy)return;const bt=C.rb;if(prog.coins<C.bet)return toast("Not enough coins");let n=null;
+ if(bt=="num"){n=parseInt($("rnum").value);if(!(n>=0&&n<=36))return toast("Pick a number from 0 to 36");C.rn=n}
+ C.busy=1;prog.coins-=C.bet;save();ui();cu();C.stake=C.bet;const r=Math.floor(rnd()*37);let k=0;
+ const t=setInterval(()=>{$("rball").textContent=Math.floor(Math.random()*37);if(++k>14){clearInterval(t);C.busy=0;rouEnd(bt,n,r)}},120)}
+function rouEnd(bt,n,r){C.lastRes=r;const red=RED.includes(r);let w=0;
+ if(bt=="red")w=red?2:0;else if(bt=="black")w=r&&!red?2:0;else if(bt=="odd")w=r&&r%2?2:0;else if(bt=="even")w=r&&r%2==0?2:0;else if(bt=="low")w=r>=1&&r<=18?2:0;else if(bt=="high")w=r>=19?2:0;else if(bt=="zero")w=r==0?36:0;else if(bt=="num")w=r==n?36:0;
+ const pay=w*C.stake;prog.coins+=pay;cres(C.stake,pay);save();ui();cu();
+ $("rball").textContent=r+(r==0?" 🟢":red?" 🔴":" ⚫");$("rmsg").textContent=pay?`🎉 You won ${pay} 🪙`:`❌ Lost ${C.stake} 🪙`}
+// --- Rocket (crash) ---
+function rocUI(){C.view="roc";C.re=rocUI;ctitle("🚀 Beng Bong Rocket");
+ cb(`<div style="height:210px;background:linear-gradient(#0b1e3a,#1e3a8a);border-radius:16px;position:relative;overflow:hidden"><div id="rock" style="position:absolute;left:44%;bottom:6px;font-size:40px">🚀</div><div id="rmult" style="position:absolute;top:10px;width:100%;text-align:center;color:#fff;font-size:34px;font-weight:800">1.00x</div></div>`+chips()+`<button class="g" id="rbtn" onclick="rocGo()">🚀 LAUNCH · ${C.bet} 🪙</button><div class="pill" id="rmsg" style="text-align:center">Cash out before it explodes!</div>`)}
+function rocGo(){if(C.run){rocCash();return}if(prog.coins<C.bet)return toast("Not enough coins");
+ prog.coins-=C.bet;save();ui();cu();C.stake=C.bet;C.crash=Math.max(1,Math.floor(.97/(1-rnd())*100)/100);C.m=1;C.run=1;C.busy=1;C.leave=rocCash;C.t0=performance.now();
+ $("rbtn").textContent="💰 CASH OUT";$("rmsg").textContent="Flying…";requestAnimationFrame(rocTick)}
+function rocTick(t){if(!C.run)return;const s=Math.max(0,(t-C.t0)/1000),m=Math.exp(.12*s);
+ if(m>=C.crash){C.run=0;C.busy=0;C.leave=null;cres(C.stake,0);$("rmult").textContent=C.crash.toFixed(2)+"x";$("rock").textContent="💥";$("rmsg").textContent=`💥 Crashed at ${C.crash.toFixed(2)}x · lost ${C.stake} 🪙`;$("rbtn").textContent=`🚀 LAUNCH · ${C.bet} 🪙`;return}
+ C.m=m;$("rmult").textContent=m.toFixed(2)+"x";$("rock").style.bottom=Math.min(150,6+s*12)+"px";requestAnimationFrame(rocTick)}
+function rocCash(){if(!C.run)return;C.run=0;C.busy=0;C.leave=null;const m=Math.floor(C.m*100)/100,pay=Math.floor(C.stake*m);prog.coins+=pay;cres(C.stake,pay);save();ui();cu();
+ $("rmsg").textContent=`💰 Cashed out at ${m.toFixed(2)}x · +${pay} 🪙`;$("rbtn").textContent=`🚀 LAUNCH · ${C.bet} 🪙`}
+// --- Bomb (mines, 5x5) ---
+const bmult=(k,nb)=>{let m=.97;for(let i=0;i<k;i++)m*=(25-i)/(25-nb-i);return Math.floor(m*100)/100};
+function bomUI(){C.view="bom";C.re=bomUI;ctitle("💣 Beng Bong Bomb");
+ cb(chips()+`<div class="row2">${[1,3,5,10].map(b=>`<button class="${C.nb==b?"":"s"}" onclick="C.busy||(C.nb=${b},bomUI())">${b} 💣</button>`).join("")}</div><div class="pill" id="bmu" style="text-align:center">Bombs: ${C.nb}. Press start, then pick tiles.</div><div id="bgrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div><button class="g" id="bgo" onclick="bomGo()">▶ START · ${C.bet} 🪙</button>`);C.bg=null;bomGrid()}
+function bomGrid(){const g=C.bg;$("bgrid").innerHTML=Array.from({length:25},(_,i)=>{let t="❓",c="s",d=C.run?"":"disabled";if(g&&g.open.has(i)){t="💎";c="g";d="disabled"}else if(g&&g.over&&g.bombs.has(i)){t="💣";c="";d="disabled"}return `<button class="${c}" style="padding:12px 0;font-size:20px" ${d} onclick="bomPick(${i})">${t}</button>`}).join("")}
+function bomGo(){if(C.run){if(C.bg.k>0)bomCash();return}if(prog.coins<C.bet)return toast("Not enough coins");
+ prog.coins-=C.bet;save();ui();cu();C.stake=C.bet;const ix=[...Array(25).keys()];for(let i=24;i>0;i--){const j=Math.floor(rnd()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+ C.bg={bombs:new Set(ix.slice(0,C.nb)),open:new Set(),k:0,over:0};C.run=1;C.busy=1;C.leave=bomLeave;bomGrid();$("bgo").textContent="💰 CASH OUT";$("bgo").disabled=true;$("bmu").textContent="Pick a tile"}
+function bomPick(i){if(!C.run)return;const g=C.bg;
+ if(g.bombs.has(i)){g.over=1;C.run=0;C.busy=0;C.leave=null;cres(C.stake,0);bomGrid();$("bmu").textContent=`💥 Boom! Lost ${C.stake} 🪙`;$("bgo").textContent=`▶ START · ${C.bet} 🪙`;$("bgo").disabled=false;return}
+ g.open.add(i);g.k++;const m=bmult(g.k,C.nb);bomGrid();$("bmu").textContent=`💎 ${g.k} safe · ${m.toFixed(2)}x`;$("bgo").disabled=false;$("bgo").textContent=`💰 CASH OUT ${Math.floor(C.stake*m)} 🪙`;
+ if(g.k==25-C.nb)bomCash()}
+function bomCash(){const g=C.bg,pay=Math.floor(C.stake*bmult(g.k,C.nb));C.run=0;C.busy=0;C.leave=null;prog.coins+=pay;cres(C.stake,pay);save();ui();cu();g.over=1;bomGrid();$("bmu").textContent=`💰 Cashed out +${pay} 🪙`;$("bgo").textContent=`▶ START · ${C.bet} 🪙`;$("bgo").disabled=false}
+function bomLeave(){if(!C.run)return;if(C.bg.k>0)bomCash();else{C.run=0;C.busy=0;prog.coins+=C.stake;save();ui()}}
+// --- Patoku (cross the road) ---
+const PN=10,pm=(k,p)=>Math.floor(.97/Math.pow(p,k)*100)/100;
+function patUI(){C.view="pat";C.re=patUI;ctitle("🦆 Beng Bong Patoku");C.pg=null;
+ cb(chips()+`<div class="row2">${[["Easy",.9],["Normal",.8],["Hard",.65]].map(d=>`<button class="${C.diff==d[1]?"":"s"}" onclick="C.busy||(C.diff=${d[1]},patUI())">${d[0]}</button>`).join("")}</div><div id="road" style="display:flex;gap:3px;margin:6px 0"></div><div class="pill" id="pmu" style="text-align:center">Start, then cross the road lane by lane.</div><button class="g" id="pgo" onclick="patGo()">▶ START · ${C.bet} 🪙</button><button id="pcash" disabled onclick="patCash()">💰 CASH OUT</button>`);patRoad()}
+function patRoad(){const g=C.pg||{k:0};$("road").innerHTML=Array.from({length:PN+1},(_,i)=>{let t=i==0?"🟩":i<=g.k?"✅":"🚗";if(i==g.k&&!g.dead)t="🦆";if(g.dead&&i==g.k+1)t="💥";return `<div style="flex:1;background:var(--card);border-radius:8px;padding:10px 0;text-align:center;font-size:16px">${t}</div>`}).join("")}
+function patReset(){$("pgo").textContent=`▶ START · ${C.bet} 🪙`;$("pcash").disabled=true;$("pcash").textContent="💰 CASH OUT"}
+function patGo(){if(!C.run){if(prog.coins<C.bet)return toast("Not enough coins");prog.coins-=C.bet;save();ui();cu();C.stake=C.bet;C.pg={k:0,dead:0};C.run=1;C.busy=1;C.leave=patLeave;$("pgo").textContent="🦆 GO! Cross the next lane";$("pmu").textContent="Tap GO to cross the first lane.";patRoad();return}
+ const g=C.pg;
+ if(rnd()<C.diff){g.k++;const m=pm(g.k,C.diff);$("pcash").disabled=false;$("pcash").textContent=`💰 CASH OUT ${Math.floor(C.stake*m)} 🪙`;$("pmu").textContent=`✅ Lane ${g.k}/${PN} · ${m.toFixed(2)}x`;patRoad();if(g.k==PN)patCash()}
+ else{g.dead=1;C.run=0;C.busy=0;C.leave=null;cres(C.stake,0);patRoad();$("pmu").textContent=`💥 Hit by a car! Lost ${C.stake} 🪙`;patReset()}}
+function patCash(){const g=C.pg;if(!C.run||g.k<1)return;const pay=Math.floor(C.stake*pm(g.k,C.diff));C.run=0;C.busy=0;C.leave=null;prog.coins+=pay;cres(C.stake,pay);save();ui();cu();$("pmu").textContent=`💰 Cashed out +${pay} 🪙`;patReset()}
+function patLeave(){if(!C.run)return;if(C.pg.k>0)patCash();else{C.run=0;C.busy=0;prog.coins+=C.stake;save();ui()}}
+// Casino winnings can't be converted into Ship Coin
+const _cc=convertCoins;convertCoins=function(){const lk=Math.max(0,prog.cnet||0),real=prog.coins;prog.coins=Math.max(0,real-lk);_cc();prog.coins+=Math.min(real,lk);save();ui()};
+</script></body></html>
+
+
+
+
